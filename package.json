@@ -5,9 +5,15 @@
   "description": "Browser remake tribute to a 1994 Windows game. Not affiliated.",
   "scripts": {
     "serve": "node tools/serve.mjs public 8080",
-    "test": "playwright test"
+    "relay": "node relay/server.mjs",
+    "dev": "node tools/dev.mjs",
+    "test": "playwright test",
+    "test:relay": "node --test tests/relay.test.mjs"
   },
   "devDependencies": {
     "@playwright/test": "1.56.1"
+  },
+  "dependencies": {
+    "ws": "8.18.3"
   }
 }

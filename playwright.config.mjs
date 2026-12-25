@@ -2,6 +2,7 @@ import { defineConfig, devices } from '@playwright/test';
 const BASE = process.env.BASE_URL || 'http://localhost:8080/';
 export default defineConfig({
   testDir: 'tests',
+  testMatch: '**/*.spec.mjs',
   timeout: 150000,
   workers: 3,
   reporter: [['list']],

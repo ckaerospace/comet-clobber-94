@@ -639,8 +639,9 @@ export class Game {
     this.hiList = null; this.logPlayer = -1; this.loggedPlayers = new Set(); this.initials = '';
     this.paused = 0; this.ticks = 0;
     this.round = 0; this.tourWins = [];
+    this.skipHiScores = false; this.sfxOut = null;
   }
-  sound(n) { this.audio && this.audio.play(n); }
+  sound(n) { this.audio && this.audio.play(n); if (this.sfxOut) this.sfxOut.push(n); }
   loop(id, n, on) {
     if (!!this.loops.get(id) === on) return;
     this.loops.set(id, on);
@@ -726,6 +727,7 @@ export class Game {
         this.text('GAME OVER', H / 2, H / 6, [32, 255, 64]);
         break;
       case M.GameOver2: {
+        if (this.skipHiScores) { this.setMode(M.Attract); return; }
         const next = this.stats.find(s => !this.loggedPlayers.has(s.num));
         if (next) {
           this.loggedPlayers.add(next.num);
