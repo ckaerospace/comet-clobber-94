@@ -1,5 +1,5 @@
 // Offline support: precache the whole app shell, serve cache-first, refresh in the background.
-const VERSION = 'cc94-v1';
+const VERSION = 'cc94-v4';
 const FILES = [
   './',
   'assets/apple-touch-icon.png',
@@ -27,10 +27,13 @@ const FILES = [
   'index.html',
   'js/assets.js',
   'js/audio.js',
+  'js/config.js',
   'js/input.js',
   'js/main.js',
+  'js/net.js',
   'js/render.js',
   'js/sim.js',
+  'js/snapshot.js',
   'manifest.webmanifest',
   'style.css',
 ];

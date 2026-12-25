@@ -36,6 +36,25 @@ export class Input {
     this.pendingSpecial = [null, null, null, null];
     this.gpPrev = [];
     this.onGamepadButton = null;
+    this.online = false;
+    this.localSlot = 0;
+    this.remoteHeld = [0, 1, 2, 3].map(blank);
+  }
+
+  setOnline(slot) {
+    this.online = true;
+    this.localSlot = slot | 0;
+    this.remoteHeld = [0, 1, 2, 3].map(blank);
+    this.clearKeys();
+  }
+  clearOnline() {
+    this.online = false;
+    this.localSlot = 0;
+    this.remoteHeld = [0, 1, 2, 3].map(blank);
+    this.clearKeys();
+  }
+  setRemote(slot, held) {
+    this.remoteHeld[slot] = held || blank();
   }
 
   keyDown(code, key) {
@@ -60,13 +79,22 @@ export class Input {
   // raw held state for player num, independent of the ship
   raw(num, ship) {
     const s = blank();
+    if (this.online && num !== this.localSlot) {
+      const r = this.remoteHeld[num] || s;
+      for (const c of CTLS) s[c] = !!r[c];
+      s.sp = [0, 1, 2, 3].map(i => !!(r.sp && r.sp[i]));
+    } else {
     const any = list => list.some(k => this.keys.has(k));
-    const m = KEYMAP[num];
+    // online phones all use the player-1 keys; local same-device play keeps the four layouts
+    const keyNum = this.online ? 0 : num;
+    const m = KEYMAP[keyNum];
     for (const c of CTLS) s[c] = any(m[c]);
-    if (num === 0 && this.numPlayers === 1) for (const c in KEYMAP_SOLO) s[c] = s[c] || any(KEYMAP_SOLO[c]);
-    if (num === 0) SPECIAL_KEYS.forEach((k, i) => { s.sp[i] = this.keys.has(k); });
-    // gamepad with the same index as the player
-    const gp = this.gamepads().find(p => p.index === num) || (num === 0 && this.numPlayers === 1 ? this.gamepads()[0] : null);
+    if (keyNum === 0 && (this.online || this.numPlayers === 1)) for (const c in KEYMAP_SOLO) s[c] = s[c] || any(KEYMAP_SOLO[c]);
+    if (keyNum === 0) SPECIAL_KEYS.forEach((k, i) => { s.sp[i] = this.keys.has(k); });
+    // gamepad with the same index as the player; online, the first pad drives this phone
+    const gp = this.online
+      ? this.gamepads()[0]
+      : (this.gamepads().find(p => p.index === num) || (num === 0 && this.numPlayers === 1 ? this.gamepads()[0] : null));
     if (gp) {
       const b = i => !!(gp.buttons[i] && (gp.buttons[i].pressed || gp.buttons[i].value > 0.5));
       const ax = gp.axes[0] || 0, ay = gp.axes[1] || 0;
@@ -77,8 +105,8 @@ export class Input {
       s.special = s.special || b(1) || b(13);
       [2, 3, 4, 5].forEach((bi, i) => { if (b(bi)) s.sp[i] = true; });
     }
-    // touch controls drive player 1
-    if (num === 0) {
+    // touch controls drive this phone's ship
+    if (num === this.localSlot) {
       const t = this.touch;
       s.fire = s.fire || t.fire;
       t.sp.forEach((v, i) => { if (v) s.sp[i] = true; });
@@ -98,6 +126,7 @@ export class Input {
           if (st.y < -0.5) s.thrust = true;
         }
       }
+    }
     }
     // in normal mode any special button triggers the player's one special
     if (!this.allSpecials) {
