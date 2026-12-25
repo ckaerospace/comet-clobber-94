@@ -24,9 +24,9 @@
 
 Up to 4 people can share one match, each on their own phone. One phone hosts and runs the game. The others join with a short room code.
 
-The existing static site stays the frontend. Live sessions also need the small relay in `relay/server.mjs`. That relay only forwards messages; it does not simulate the game. It is ready to deploy later as a Render web service (`node relay/server.mjs`, listening on `0.0.0.0:$PORT`). Do not point the live site at a relay until that service exists.
+The existing static site stays the frontend. Live sessions also need the small relay in `relay/server.mjs`. That relay only forwards messages; it does not simulate the game.
 
-Set the relay address in `public/js/config.js` (`RELAY_URL`, a `wss://` URL). Until then, Host and Join explain that online play is not set up, and same-device play is unchanged.
+The live relay is `wss://comet-clobber-94-relay.onrender.com`. `RELAY_URL` in `public/js/config.js` points at that address. Same-device play is unchanged and does not use the relay.
 
 Local online try-out:
 

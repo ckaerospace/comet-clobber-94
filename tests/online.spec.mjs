@@ -24,12 +24,11 @@ async function openGame(page) {
   await page.waitForFunction(() => window.__game && window.__game.game && window.__game.game.ticks > 5, null, { timeout: 30000 });
 }
 
-test('missing relay fails clearly and local play still works', async ({ page }) => {
+test('configured relay is used and local play still works', async ({ page }) => {
   await page.goto('./');
   await page.waitForFunction(() => window.__game && window.__game.game);
-  await page.locator('[data-cmd=host]').click();
-  await expect(page.locator('#dlg')).toContainText('relay address is missing');
-  await page.locator('#dlg .btns button').click();
+  const relayUrl = await page.evaluate(async () => (await import('./js/config.js')).RELAY_URL);
+  expect(relayUrl).toBe('wss://comet-clobber-94-relay.onrender.com');
   await page.evaluate(() => __game.start(2));
   await page.waitForFunction(() => __game.state().playing && __game.state().stats.length === 2);
   expect((await page.evaluate(() => __game.state())).online).toBe(null);
