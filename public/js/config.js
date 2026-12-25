@@ -1,11 +1,7 @@
 // Relay WebSocket URL for phone multiplayer.
-// Leave this empty until the relay web service exists. Local same-device play
-// does not use it. After the relay is deployed, set this to its wss:// URL,
-// for example: 'wss://comet-clobber-94-relay.onrender.com'
-//
-// For a local relay, you can also open the game with:
+// Local same-device play does not use it. Override for a local relay with:
 //   ?relay=ws://127.0.0.1:8787
-export const RELAY_URL = '';
+export const RELAY_URL = 'wss://comet-clobber-94-relay.onrender.com';
 
 export function resolveRelayUrl() {
   try {
